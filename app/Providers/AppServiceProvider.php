@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\AdService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(AdService::class);
     }
 
     /**
@@ -19,6 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $isLocalOrTesting = \in_array(app()->environment(), ['local', 'testing']);
+
+        Model::preventLazyLoading($isLocalOrTesting);
+
+        Model::preventSilentlyDiscardingAttributes($isLocalOrTesting);
+
+        Model::preventAccessingMissingAttributes($isLocalOrTesting);
     }
 }
